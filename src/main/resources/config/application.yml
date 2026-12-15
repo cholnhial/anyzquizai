@@ -9,7 +9,10 @@ spring:
 
     open-in-view: false
   ai:
-    openai.api-key: ${OPENAI_API_KEY}
+    openai:
+      api-key: ${OPENAI_API_KEY}
+      chat.options.model: ${OPENAI_CHAT_MODEL:gpt-5.4-mini}
+      image.options.model: ${OPENAI_IMAGE_MODEL:gpt-image-2.6-flare}
 springdoc:
   api-docs:
     path: /api-docs

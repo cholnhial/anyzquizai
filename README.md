@@ -34,29 +34,45 @@ Once you've discovered a quiz, you can play it and compete for a spot on the lea
 
 ## Getting Started
 
-To run the application for development please use Java 21 (I recommend using SDKMAN), follow these steps:
+Use a full JDK 21 and Docker with Compose. The backend runs Spring Boot 4.2.0 and Spring AI 2.1.0. Check that `./mvnw -v` reports Java 21.
 
-1. Ensure you have Docker installed on your system.
+Set `OPENAI_API_KEY` in your shell or secret manager. Quiz creation makes paid requests for both text and images. The default models are `gpt-5.4-mini` and `gpt-image-2.6-flare`. Override them with `OPENAI_CHAT_MODEL` and `OPENAI_IMAGE_MODEL`. The chat model must support strict JSON schema output and the image model must return base64 PNG data.
 
-2. Set your OpenAI API key as an environment variable:
-   ```
-   export OPENAI_API_KEY="yourOpenAIKey"
-   ```
-3. Create quiz photos directory
+For a fresh development environment, run
+
+```sh
+export APPLICATION_QUIZPHOTOSPATH="$HOME/.local/share/anyquizai/photos"
+mkdir -p "$APPLICATION_QUIZPHOTOSPATH"
+docker compose up -d
+./mvnw spring-boot:run
 ```
-mkdir /var/quiz_photos
-chmod -R 777 /var/quiz_photos
+
+The default photo directory is `/var/quiz_photos`. Keep existing photos accessible at their stored paths. Swagger UI is available at [localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html).
+
+### Upgrading an existing installation
+
+Back up MariaDB and the quiz photos first. Keep the existing database and start Elasticsearch 9.5.6 with fresh storage. Do not mount an Elasticsearch 7 data directory into the new container. Point the application at the new cluster using `SPRING_ELASTICSEARCH_URIS`.
+
+Run `./mvnw spring-boot:run -Dspring-boot.run.arguments=--application.reindex-quizzes=true` once to populate `quiz_index` from MariaDB. This writes documents by quiz ID and preserves existing database rows. Verify that existing quizzes appear in Discover, then omit the flag on future starts. The Flyway migration history is unchanged.
+
+### Tests
+
+- `./mvnw '-P!dev' test` runs backend unit tests on JDK 21.
+- `./mvnw clean verify` builds Angular and runs the Java tests and coverage checks. Docker supplies MariaDB and Elasticsearch. The OpenAI tests use a local HTTP fixture and require no API key.
+- `RUN_LIVE_OPENAI_TESTS=true ./mvnw '-P!dev' -Dit.test=AIQuizGeneratorServiceIT verify` adds a paid chat smoke test using `OPENAI_API_KEY`.
+
+### OpenRewrite migration
+
+The Maven plugin pins OpenRewrite 6.43.0 and rewrite-spring 6.34.0. To preview the ordered recipes on the original backend, copy `rewrite.yml` to its root and run
+
+```sh
+./mvnw '-P!dev' org.openrewrite.maven:rewrite-maven-plugin:6.43.0:dryRunNoFork \
+  -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-spring:6.34.0 \
+  '-Drewrite.exclusions=src/frontend/**,target/**,node_modules/**,.zed/**' \
+  -Drewrite.activeRecipes=org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_5,org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0,org.openrewrite.java.testing.junit5.JUnit4to5Migration,dev.chol.UpgradeBootParent
 ```
 
-4. Start the required services using Docker Compose:
-   ```
-   docker-compose up -d
-   ```
-
-5. Run the Spring Boot application:
-   ```
-   ./mvnw spring-boot:run
-   ```
+Review `target/rewrite/rewrite.patch` before applying it. The final parent recipe targets 4.2.0. The Spring AI client changes, Hibernate 7 mapping, Swagger dependency alignment and Elasticsearch upgrade required additional manual edits.
 
 ## License
 

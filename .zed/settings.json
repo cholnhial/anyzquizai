@@ -1,0 +1,24 @@
+{
+  "languages": {
+    "Java": {
+      "tab_size": 4,
+      "hard_tabs": false,
+      "format_on_save": "on",
+      "formatter": "language_server"
+    },
+    "YAML": {
+      "tab_size": 2,
+      "hard_tabs": false
+    },
+    "XML": {
+      "tab_size": 4,
+      "hard_tabs": false
+    }
+  },
+  "file_scan_exclusions": [
+    "**/.git",
+    "**/.idea",
+    "**/node_modules",
+    "**/target"
+  ]
+}

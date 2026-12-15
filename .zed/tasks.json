@@ -1,0 +1,54 @@
+[
+  {
+    "label": "Spring Boot — Run",
+    "command": "JAVA_HOME=\"$HOME/.sdkman/candidates/java/21-tem\" ./mvnw spring-boot:run",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "save": "all",
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "Spring Boot — Run (dev)",
+    "command": "JAVA_HOME=\"$HOME/.sdkman/candidates/java/21-tem\" ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "save": "all",
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "Maven — Compile",
+    "command": "JAVA_HOME=\"$HOME/.sdkman/candidates/java/21-tem\" ./mvnw compile",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "save": "all"
+  },
+  {
+    "label": "Maven — Test",
+    "command": "JAVA_HOME=\"$HOME/.sdkman/candidates/java/21-tem\" ./mvnw test",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "save": "all"
+  },
+  {
+    "label": "Maven — Verify",
+    "command": "JAVA_HOME=\"$HOME/.sdkman/candidates/java/21-tem\" ./mvnw verify",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "save": "all"
+  },
+  {
+    "label": "Maven — Clean Package",
+    "command": "JAVA_HOME=\"$HOME/.sdkman/candidates/java/21-tem\" ./mvnw clean package",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "save": "all"
+  },
+  {
+    "label": "Maven — Dependency Tree",
+    "command": "JAVA_HOME=\"$HOME/.sdkman/candidates/java/21-tem\" ./mvnw dependency:tree",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "save": "all"
+  },
+  {
+    "label": "Maven — Clean",
+    "command": "JAVA_HOME=\"$HOME/.sdkman/candidates/java/21-tem\" ./mvnw clean",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "save": "all"
+  }
+]

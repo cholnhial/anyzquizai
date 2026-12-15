@@ -1,0 +1,19 @@
+[
+  {
+    "label": "Debug Anyquizai",
+    "adapter": "Java",
+    "request": "launch",
+    "mainClass": "dev.chol.anyquizai.AnyquizaiApplication",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "stopOnEntry": false
+  },
+  {
+    "label": "Debug Anyquizai (dev)",
+    "adapter": "Java",
+    "request": "launch",
+    "mainClass": "dev.chol.anyquizai.AnyquizaiApplication",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "stopOnEntry": false,
+    "vmArgs": "-Dspring.profiles.active=dev"
+  }
+]

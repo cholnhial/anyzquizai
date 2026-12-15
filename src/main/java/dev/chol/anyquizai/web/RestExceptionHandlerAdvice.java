@@ -2,6 +2,7 @@ package dev.chol.anyquizai.web;
 
 import dev.chol.anyquizai.exception.CategoryNotFoundException;
 import dev.chol.anyquizai.exception.NickNameTakenException;
+import dev.chol.anyquizai.exception.QuizGenerationException;
 import dev.chol.anyquizai.exception.QuizNotFoundException;
 import dev.chol.anyquizai.exception.SavePhotoException;
 import org.springframework.http.HttpStatus;
@@ -11,6 +12,11 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class RestExceptionHandlerAdvice {
+    @ExceptionHandler(QuizGenerationException.class)
+    ProblemDetail handleGenerationFailure(QuizGenerationException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY, e.getMessage());
+    }
+
     @ExceptionHandler(CategoryNotFoundException.class)
     ProblemDetail handleNotFoundException(CategoryNotFoundException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());

@@ -11,10 +11,11 @@ import dev.chol.anyquizai.repository.jpa.QuizRepository;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,18 +51,33 @@ public class QuizService {
         savePhoto(quizPhotoPath, photoBytes);
         quiz.setCreated(LocalDateTime.now());
         quiz.setPhotoPath(quizPhotoPath);
-        var elasticQuizBuilder = dev.chol.anyquizai.domain.elasticsearch.Quiz.builder();
-        elasticQuizBuilder.id(quiz.getId());
-        elasticQuizBuilder.title(quiz.getTitle());
-        elasticQuizBuilder.categoryId(categoryId);
-        elasticQuizBuilder.difficulty(quiz.getDifficulty().toString());
-        elasticQuizBuilder._difficulty(quiz.getDifficulty().getValue());
-        elasticQuizBuilder.uniqueCode(quiz.getUniqueCode());
-        elasticQuizBuilder.questions(quiz.getTotalQuestions());
-        elasticQuizBuilder.created(quiz.getCreated());
-        elasticQuizBuilder.created(quiz.getCreated());
-        quizSearchService.createQuizIndex(elasticQuizBuilder.build());
+        indexQuiz(quiz);
         return quiz;
+    }
+
+    /** Restore search documents from MariaDB after starting a fresh Elasticsearch cluster. */
+    public void reindexQuizzes() {
+        var page = quizRepository.findAll(PageRequest.of(0, 100, Sort.by("id")));
+        while (true) {
+            page.forEach(this::indexQuiz);
+            if (!page.hasNext()) {
+                return;
+            }
+            page = quizRepository.findAll(page.nextPageable());
+        }
+    }
+
+    private void indexQuiz(Quiz quiz) {
+        quizSearchService.createQuizIndex(dev.chol.anyquizai.domain.elasticsearch.Quiz.builder()
+                .id(quiz.getId())
+                .title(quiz.getTitle())
+                .categoryId(quiz.getCategory().getId())
+                .difficulty(quiz.getDifficulty().name())
+                ._difficulty(quiz.getDifficulty().getValue())
+                .uniqueCode(quiz.getUniqueCode())
+                .questions(quiz.getTotalQuestions())
+                .created(quiz.getCreated())
+                .build());
     }
 
     /**
@@ -94,7 +110,7 @@ public class QuizService {
      */
     public void savePhoto(String quizPhotoPath, byte[] photoBytes) {
         try {
-            Path path = Paths.get(quizPhotoPath);
+            Path path = Path.of(quizPhotoPath);
             Files.write(path, photoBytes);
         } catch (IOException e) {
             throw new SavePhotoException(quizPhotoPath, e.getMessage());

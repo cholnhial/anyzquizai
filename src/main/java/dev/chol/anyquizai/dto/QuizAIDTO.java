@@ -11,13 +11,15 @@ public record QuizAIDTO(Long id, Long categoryId, String title, Integer numberOf
                         List<QuestionDTO> questions, String thumbnailGenerationPrompt) {
 
     public Quiz toQuiz(Category category) {
-        return Quiz.builder()
+        Quiz quiz = Quiz.builder()
                 .title(title)
-                .uniqueCode(RandomStringUtils.randomAlphanumeric(6))
+                .uniqueCode(RandomStringUtils.secure().nextAlphanumeric(6))
                 .category(category)
                 .totalQuestions(numberOfQuestions)
                 .difficulty(difficulty)
                 .questions(questions.stream().map(QuestionDTO::toQuestion).collect(Collectors.toSet()))
                 .build();
+        quiz.getQuestions().forEach(question -> question.setQuiz(quiz));
+        return quiz;
     }
 }

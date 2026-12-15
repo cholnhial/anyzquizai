@@ -2,7 +2,6 @@ package dev.chol.anyquizai.web.api;
 
 import dev.chol.anyquizai.domain.jpa.Quiz;
 import dev.chol.anyquizai.domain.jpa.Score;
-import dev.chol.anyquizai.dto.QuizAIDTO;
 import dev.chol.anyquizai.dto.QuizCreationRequestDTO;
 import dev.chol.anyquizai.dto.QuizDTO;
 import dev.chol.anyquizai.dto.QuizScoreSubmissionRequestDTO;
@@ -55,7 +54,7 @@ public class QuizRestController {
      * @param creationRequestDTO a body containing the quiz to generate
      * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with a body containing the new generated quiz
      * or with status {@code 404 (Not Found} if category couldn't be found
-     * or with status {@code 500 (Internal Server Error)} if Generative AI API failed to generate
+     * or with status {@code 502 (Bad Gateway)} if Generative AI API failed to generate
      * @throws URISyntaxException if the location URI syntax is incorrect
      */
     @PostMapping
@@ -63,8 +62,9 @@ public class QuizRestController {
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Created", content = {
                     @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = QuizAIDTO.class))}),
+                            schema = @Schema(implementation = QuizDTO.class))}),
             @ApiResponse(responseCode = "400", description = "Bad Request"),
+            @ApiResponse(responseCode = "502", description = "Invalid quiz or thumbnail from provider"),
             @ApiResponse(responseCode = "500", description = "Server Error")
     })
     public ResponseEntity<QuizDTO> generateQuiz(@RequestBody @Valid QuizCreationRequestDTO creationRequestDTO) throws URISyntaxException {
@@ -86,7 +86,7 @@ public class QuizRestController {
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Found the quiz",
                     content = {@Content(mediaType = "application/json",
-                            schema = @Schema(implementation = QuizAIDTO.class))}),
+                            schema = @Schema(implementation = QuizDTO.class))}),
             @ApiResponse(responseCode = "404", description = "Quiz not found",
                     content = @Content)})
     @GetMapping("/{id}")

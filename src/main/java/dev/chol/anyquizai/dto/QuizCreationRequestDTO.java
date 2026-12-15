@@ -12,6 +12,7 @@ public record QuizCreationRequestDTO(
         String topic,
         @NotNull
         Difficulty difficulty,
+        @NotNull
         @Min(value = 5)
         @Max(value = 30)
         Integer numberOfQuestions,

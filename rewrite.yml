@@ -1,0 +1,9 @@
+type: specs.openrewrite.org/v1beta/recipe
+name: dev.chol.UpgradeBootParent
+displayName: Upgrade AnyQuizAI to Spring Boot 4.2
+description: Advance the Spring Boot parent after applying the Boot 4.0 migrations.
+recipeList:
+  - org.openrewrite.maven.ChangeParentPom:
+      oldGroupId: org.springframework.boot
+      oldArtifactId: spring-boot-starter-parent
+      newVersion: 4.2.0

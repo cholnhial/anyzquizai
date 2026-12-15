@@ -14,8 +14,12 @@ spring:
       - classpath:db/migration
     clean-disabled: false
     driver-class-name: org.mariadb.jdbc.Driver
+  docker.compose.enabled: false
   ai:
-    openai.api-key: ${OPENAI_API_KEY}
+    openai:
+      api-key: test
+      chat.options.model: gpt-5.4-mini
+      image.options.model: gpt-image-2.6-flare
   elasticsearch:
     uris: ${elasticsearch.uris}
 logging:
