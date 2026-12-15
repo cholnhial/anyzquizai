@@ -33,6 +33,15 @@
   </div>
 </div>
 <div class="max-w-4xl mb-8 mx-auto min-h-[70vh] bg-gray-300 dark:bg-gray-900">
+  <div *ngIf="activeTab === 'play' && !isLoading && !complete && totalQuestions > 0"
+       class="h-[3px] bg-gray-200 dark:bg-gray-700"
+       role="progressbar" aria-label="Quiz progress"
+       aria-valuemin="0" [attr.aria-valuemax]="totalQuestions"
+       [attr.aria-valuenow]="currentQuestionIndex + 1"
+       [attr.aria-valuetext]="'Question ' + (currentQuestionIndex + 1) + ' of ' + totalQuestions">
+    <div class="h-full bg-blue-600 dark:bg-blue-400 motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-out"
+         [style.width.%]="(currentQuestionIndex + 1) * 100 / totalQuestions"></div>
+  </div>
   <div *ngIf="!complete && activeTab == 'play'" class="mx-auto p-6 text-center">
     <ng-container *ngIf="!isLoading; else loadingContent">
       <h1 class="text-3xl font-bold mb-6 text-gray-700 dark:text-gray-300">{{ quiz?.title }}</h1>

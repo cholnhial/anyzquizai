@@ -91,6 +91,46 @@ describe('PlayComponent', () => {
     expect(component.isLoading).toBeFalse();
   });
 
+  const progress = (): HTMLElement | null => fixture.nativeElement.querySelector('[role="progressbar"]');
+
+  it('advances the strip on Next and fills it when the last question appears', () => {
+    const quiz = mockQuizWithScores.quiz;
+    component.quiz = { ...quiz, questions: [...quiz.questions, ...quiz.questions], numberOfQuestions: 4 };
+    component.totalQuestions = 4;
+    fixture.detectChanges();
+    const bar = progress()!;
+    const fill = bar.firstElementChild as HTMLElement;
+    expect(fill.style.width).toBe('25%');
+    expect(bar.getAttribute('aria-valuemax')).toBe('4');
+
+    component.onAnswer('A');
+    fixture.detectChanges();
+    expect(fill.style.width).toBe('25%');
+    for (const question of [2, 3, 4]) {
+      component.onNext();
+      fixture.detectChanges();
+      expect(fill.style.width).toBe(question * 25 + '%');
+      expect(bar.getAttribute('aria-valuenow')).toBe(String(question));
+      component.onAnswer('B');
+    }
+    fixture.detectChanges();
+    expect(progress()).toBeNull();
+  });
+
+  it('hides progress during loading and restores the current position after switching tabs', () => {
+    component.isLoading = true;
+    fixture.detectChanges();
+    expect(progress()).toBeNull();
+    component.isLoading = false;
+    component.onNext();
+    component.setActiveTab('leaderboard');
+    fixture.detectChanges();
+    expect(progress()).toBeNull();
+    component.setActiveTab('play');
+    fixture.detectChanges();
+    expect(progress()?.getAttribute('aria-valuetext')).toBe('Question 2 of 2');
+  });
+
   it('should get current question', () => {
     expect(component.getCurrentQuestion()).toBe('What is 2 + 2?');
   });
@@ -140,6 +180,8 @@ describe('PlayComponent', () => {
 
     component.nickname = 'NewPlayer';
     component.selectedCountry = 'fr';
+    component.currentQuestionIndex = 1;
+    component.complete = true;
     component.totalCorrect = 2;
     component.onSubmitScore();
 
@@ -148,6 +190,9 @@ describe('PlayComponent', () => {
     expect(component.quizScores.length).toBe(3);
     expect(component.currentQuestionIndex).toBe(0);
     expect(component.totalCorrect).toBe(0);
+    component.setActiveTab('play');
+    fixture.detectChanges();
+    expect(progress()?.getAttribute('aria-valuetext')).toBe('Question 1 of 2');
   });
 
   it('should handle error when loading quiz', () => {
